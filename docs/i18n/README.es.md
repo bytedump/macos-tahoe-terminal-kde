@@ -83,14 +83,19 @@ Arrastra los bordes de la ventana: el tamaño en la barra de título (columnas �
 
 ### Requisitos
 
-- KDE Plasma (pensado para KDE neon / Ubuntu)
+- KDE Plasma (probado en KDE neon / Ubuntu y Fedora KDE)
 - <code>kitty</code>, la fuente <code>Hack</code>, Bash y Python 3
 - Opcional: SF Pro Display para la barra de título (no incluida, ver Créditos)
 
 ### Instalar
 
 ```bash
+# KDE neon / Ubuntu
 sudo apt install kitty fonts-hack
+
+# Fedora KDE
+sudo dnf install kitty source-foundry-hack-fonts
+
 git clone https://github.com/bytedump/macos-tahoe-terminal-kde.git ~/macos-tahoe-terminal-kde
 cd ~/macos-tahoe-terminal-kde
 ./install.sh

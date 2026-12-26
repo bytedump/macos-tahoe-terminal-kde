@@ -83,14 +83,19 @@
 
 ### 必要なもの
 
-- KDE Plasma（KDE neon / Ubuntu 向け）
+- KDE Plasma（KDE neon / Ubuntu および Fedora KDE で動作確認済み）
 - <code>kitty</code>、<code>Hack</code> フォント、Bash、Python 3
 - 任意：タイトルバー用の SF Pro Display（同梱なし。クレジット参照）
 
 ### インストール
 
 ```bash
+# KDE neon / Ubuntu
 sudo apt install kitty fonts-hack
+
+# Fedora KDE
+sudo dnf install kitty source-foundry-hack-fonts
+
 git clone https://github.com/bytedump/macos-tahoe-terminal-kde.git ~/macos-tahoe-terminal-kde
 cd ~/macos-tahoe-terminal-kde
 ./install.sh

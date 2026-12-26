@@ -71,5 +71,8 @@ if updated != text:
 PY
 
 fc-cache -f "$HOME/.local/share/fonts"
+if command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 >/dev/null 2>&1 || :
+fi
 printf 'Terminal configs linked from %s\n' "$REPO_ROOT"
 printf 'Backups, if any, are under %s\n' "$HOME/.local/state/terminal-macos-dotfiles/backups"

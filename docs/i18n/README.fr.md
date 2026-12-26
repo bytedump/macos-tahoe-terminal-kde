@@ -83,14 +83,19 @@ Faites glisser les bords de la fenêtre : la taille dans la barre de titre (colo
 
 ### Prérequis
 
-- KDE Plasma (conçu pour KDE neon / Ubuntu)
+- KDE Plasma (testé sur KDE neon / Ubuntu et Fedora KDE)
 - <code>kitty</code>, la police <code>Hack</code>, Bash et Python 3
 - Facultatif : SF Pro Display pour la barre de titre (non fournie, voir Crédits)
 
 ### Installation
 
 ```bash
+# KDE neon / Ubuntu
 sudo apt install kitty fonts-hack
+
+# Fedora KDE
+sudo dnf install kitty source-foundry-hack-fonts
+
 git clone https://github.com/bytedump/macos-tahoe-terminal-kde.git ~/macos-tahoe-terminal-kde
 cd ~/macos-tahoe-terminal-kde
 ./install.sh
