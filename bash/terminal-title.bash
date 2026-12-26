@@ -47,7 +47,8 @@ if [[ $- == *i* ]]; then
     if [[ -n "${_TITLE_WATCH_PID-}" ]]; then
         kill "$_TITLE_WATCH_PID" 2>/dev/null || :
     fi
-    python3 - "$BASHPID" "$_TITLE_SHELL" >/dev/null 2>&1 <<'PY_TITLE_WATCH' &
+    _TITLE_SHELL_PID="$BASHPID"
+    python3 - "$_TITLE_SHELL_PID" "$_TITLE_SHELL" >/dev/null 2>&1 <<'PY_TITLE_WATCH' &
 import fcntl, os, signal, struct, sys, termios, time
 shell_pid = int(sys.argv[1])
 shell_name = sys.argv[2]
@@ -88,19 +89,39 @@ while True:
 PY_TITLE_WATCH
     _TITLE_WATCH_PID=$!
     disown "$_TITLE_WATCH_PID" 2>/dev/null || :
+    unset _TITLE_SHELL_PID
 fi
 
-# Keep existing prompt hooks, but remove duplicate calls left by prior configs.
-_prompt_command_rest=""
-IFS=';' read -r -a _prompt_command_parts <<< "${PROMPT_COMMAND-}"
-for _prompt_command_part in "${_prompt_command_parts[@]}"; do
-    _prompt_command_compact="${_prompt_command_part//[[:space:]]/}"
-    if [[ -n "$_prompt_command_compact" && "$_prompt_command_compact" != "_title" ]]; then
-        _prompt_command_rest="${_prompt_command_rest:+$_prompt_command_rest; }$_prompt_command_part"
+# Keep existing non-title prompt hooks (e.g. systemd OSC context), drop Fedora's
+# default OSC 0 title hook from /etc/bashrc, and run _title last so nothing
+# overwrites the window title.
+_prompt_command_new=()
+if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a "* ]]; then
+    for _prompt_command_part in "${PROMPT_COMMAND[@]}"; do
+        _prompt_command_compact="${_prompt_command_part//[[:space:]]/}"
+        if [[ -n "$_prompt_command_compact" && "$_prompt_command_compact" != "_title" && "$_prompt_command_part" != *'\033]0;'* && "$_prompt_command_part" != *'/etc/sysconfig/bash-prompt-xterm'* ]]; then
+            _prompt_command_new+=("$_prompt_command_part")
+        fi
+    done
+    _prompt_command_new+=("_title")
+    PROMPT_COMMAND=("${_prompt_command_new[@]}")
+else
+    if [[ -z "${PROMPT_COMMAND-}" || "${PROMPT_COMMAND//[[:space:]]/}" == "_title" || "$PROMPT_COMMAND" == *'\033]0;'* || "$PROMPT_COMMAND" == *'/etc/sysconfig/bash-prompt-xterm'* ]]; then
+        PROMPT_COMMAND="_title"
+    else
+        _prompt_command_rest=""
+        IFS=';' read -r -a _prompt_command_parts <<< "${PROMPT_COMMAND-}"
+        for _prompt_command_part in "${_prompt_command_parts[@]}"; do
+            _prompt_command_compact="${_prompt_command_part//[[:space:]]/}"
+            if [[ -n "$_prompt_command_compact" && "$_prompt_command_compact" != "_title" ]]; then
+                _prompt_command_rest="${_prompt_command_rest:+$_prompt_command_rest; }${_prompt_command_part# }"
+            fi
+        done
+        PROMPT_COMMAND="${_prompt_command_rest:+$_prompt_command_rest; }_title"
+        unset _prompt_command_rest _prompt_command_parts
     fi
-done
-PROMPT_COMMAND="_title${_prompt_command_rest:+; $_prompt_command_rest}"
-unset _prompt_command_rest _prompt_command_parts _prompt_command_part _prompt_command_compact
+fi
+unset _prompt_command_new _prompt_command_part _prompt_command_compact
 
 # O terminfo do kitty não tem a capacidade E3, então o clear do ncurses
 # deixa o histórico de rolagem. Envia ESC[3J para apagar como no macOS.

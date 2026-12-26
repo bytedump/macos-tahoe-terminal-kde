@@ -10,7 +10,7 @@ OUT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)/assets/demo.gif"
 PALETTE="$(mktemp --suffix=.png)"
 trap 'rm -f "$PALETTE"' EXIT
 
-command -v ffmpeg >/dev/null || { echo "Instale o ffmpeg: sudo apt install ffmpeg" >&2; exit 1; }
+command -v ffmpeg >/dev/null || { echo "Instale o ffmpeg: sudo apt install ffmpeg (ou sudo dnf install ffmpeg no Fedora)" >&2; exit 1; }
 
 FILTERS="fps=${FPS},scale=${WIDTH}:-1:flags=lanczos"
 ffmpeg -v error -y -i "$IN" -vf "${FILTERS},palettegen=stats_mode=diff" "$PALETTE"

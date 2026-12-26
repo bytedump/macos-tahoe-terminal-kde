@@ -83,14 +83,19 @@ Drag the window edges: the size in the title bar (columns × rows) updates live.
 
 ### Requirements
 
-- KDE Plasma (written for KDE neon / Ubuntu)
+- KDE Plasma (tested on KDE neon / Ubuntu and Fedora KDE)
 - <code>kitty</code>, the <code>Hack</code> font, Bash and Python 3
 - Optional: SF Pro Display for the title bar (not bundled, see Credits)
 
 ### Install
 
 ```bash
+# KDE neon / Ubuntu
 sudo apt install kitty fonts-hack
+
+# Fedora KDE
+sudo dnf install kitty source-foundry-hack-fonts
+
 git clone https://github.com/bytedump/macos-tahoe-terminal-kde.git ~/macos-tahoe-terminal-kde
 cd ~/macos-tahoe-terminal-kde
 ./install.sh
